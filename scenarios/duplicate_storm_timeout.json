@@ -1,0 +1,14 @@
+{
+  "name": "duplicate_storm_timeout",
+  "seed": 202,
+  "steps": 6,
+  "faults": [
+    { "at_step": 2, "type": "timeout", "target": "coordinator" },
+    { "at_step": 4, "type": "duplicate_event", "target": "replay-worker" }
+  ],
+  "invariants": {
+    "max_silent_drops": 0,
+    "allow_lock_leak": false,
+    "require_idempotent": true
+  }
+}

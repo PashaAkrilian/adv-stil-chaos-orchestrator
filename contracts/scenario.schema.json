@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "STILChaosScenario",
+  "type": "object",
+  "required": ["name", "seed", "steps", "faults", "invariants"],
+  "properties": {
+    "name": { "type": "string" },
+    "seed": { "type": "integer" },
+    "steps": { "type": "integer", "minimum": 1 },
+    "faults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at_step", "type", "target"],
+        "properties": {
+          "at_step": { "type": "integer", "minimum": 1 },
+          "type": {
+            "type": "string",
+            "enum": ["timeout", "sigterm_mid_flush", "corrupt_payload", "duplicate_event"]
+          },
+          "target": { "type": "string" }
+        }
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "required": ["max_silent_drops", "allow_lock_leak", "require_idempotent"],
+      "properties": {
+        "max_silent_drops": { "type": "integer", "minimum": 0 },
+        "allow_lock_leak": { "type": "boolean" },
+        "require_idempotent": { "type": "boolean" }
+      }
+    }
+  }
+}

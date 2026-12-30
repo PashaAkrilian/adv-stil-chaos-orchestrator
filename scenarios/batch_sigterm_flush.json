@@ -1,0 +1,14 @@
+{
+  "name": "batch_sigterm_flush",
+  "seed": 101,
+  "steps": 6,
+  "faults": [
+    { "at_step": 3, "type": "sigterm_mid_flush", "target": "flush-worker" },
+    { "at_step": 5, "type": "corrupt_payload", "target": "gateway" }
+  ],
+  "invariants": {
+    "max_silent_drops": 0,
+    "allow_lock_leak": false,
+    "require_idempotent": true
+  }
+}
