@@ -26,7 +26,7 @@ class JetsonSshHook:
                 continue 
 
             cmd = ["ssh", "-o", "BatchMode=yes", self.host, "uptime"]
-            proc = subprocces.run(cmd, capture_output=True, text=True, timeout=self.timeout_s, check=False)
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout_s, check=False)
             status = "ok" if proc.returncode == 0 else "aborted"
             traces.append(StepTrace(step, event_id, fault_label, status, False, f"rc={proc.returncode}"))
 
