@@ -5,7 +5,7 @@
 
 Proyek ini menunjukkan bahwa pengujian gangguan dapat dibuat teratur dan dapat diulang. Jadwal gangguan ditetapkan oleh \textit{seed}, aturan keselamatan diperiksa oleh kode, dan hasilnya tersedia dalam format yang dipahami alat otomatis. Pada dua skenario bawaan, simulator memulihkan diri dari penghentian mendadak, data rusak, dan keterlambatan tanpa kunci tertinggal atau data hilang. Jembatan HTIL menambahkan jalur ke perangkat sungguhan dengan pengaman bawaan yang ketat. Karena hanya memakai pustaka standar Python, proyek ini mudah dijalankan dan diperiksa siapa saja.
 
-Ada batasan yang perlu diketahui. Pada simulator, kejadian ulangan (\texttt{duplicate\_event}) saat ini dicatat sebagai komit biasa dan tidak menaikkan hitungan komit ganda, sehingga aturan \texttt{DUPLICATE\_COMMIT} belum teruji oleh skenario bawaan. Selain itu, pemuat skenario membaca kunci \texttt{required\_idempotent}, sedangkan skema menuliskan \texttt{require\_idempotent}, dan penulis laporan JUnit memakai nama atribut \texttt{massage} untuk pesan kegagalan. Ketiganya perlu diperbaiki pada rilis berikutnya.
+Ada batasan yang perlu diketahui. Pada simulator, kejadian ulangan (\texttt{duplicate\_event}) ditolak secara idempoten dan dicatat sebagai \texttt{deduplicated}, tetapi jalur ini belum diuji pada kasus ketika deduplikasi gagal. Jembatan HTIL juga baru memeriksa keterjangkauan perangkat dan belum menyuntikkan gangguan nyata.
 
 \section{Mencoba Sendiri dan Pengembangan Lanjutan}
 

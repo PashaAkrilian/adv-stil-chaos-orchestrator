@@ -25,7 +25,7 @@ def load_scenario(path: Path, seed_override: int | None = None) -> Scenario:
     policy = InvariantPolicy(
         max_silent_drops=int(inv_raw.get("max_silent_drops", 0)),
         allow_lock_leak=bool(inv_raw.get("allow_lock_leak", False)),
-        require_idempotent=bool(inv_raw.get("required_idempotent", True)),
+        require_idempotent=bool(inv_raw.get("require_idempotent", True)),
     )
     seed = int(seed_override if seed_override is not None else raw["seed"])
     return Scenario(

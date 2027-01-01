@@ -35,6 +35,11 @@ class SimAdapter:
 
             if "duplicate_event" in fault_types:
                 event_id = f"EVT-{max(1, step - 1):04d}"
+                if event_id in committed_events:
+                    # Idempotent replay: already committed, so skip without a second commit.
+                    lock_held = False
+                    traces.append(StepTrace(step, event_id, "duplicate_event", "ok", lock_held, "deduplicated"))
+                    continue
 
             elif event_id in committed_events:
                 duplicate_commits += 1

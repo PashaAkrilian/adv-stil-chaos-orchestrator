@@ -29,8 +29,8 @@ def write_reports(report: RunReport, output_dir: Path) -> tuple[Path, Path]:
         },
     )
     if not report.passed:
-        msg = "; ".join(f"{v.code}: {v.massage}" for v in report.violations) or "Scenario failed"
-        failure = ET.SubElement(testcase, "failure", attrib={"massage": msg})
+        msg = "; ".join(f"{v.code}: {v.message}" for v in report.violations) or "Scenario failed"
+        failure = ET.SubElement(testcase, "failure", attrib={"message": msg})
         failure.text = msg
 
     xml_path = output_dir / "junit.xml"
