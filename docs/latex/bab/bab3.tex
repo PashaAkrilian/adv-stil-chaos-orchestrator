@@ -1,0 +1,76 @@
+% ===================== BAB III =====================
+\chapter{IMPLEMENTASI DAN HASIL PENGUJIAN}
+
+\section{Rancangan Modul dan Jembatan Aman ke Perangkat Fisik}
+
+Kode proyek dipisah menjadi modul-modul kecil yang masing-masing punya satu tugas (Tabel~\ref{tab:komponen}). Semuanya memakai pustaka bawaan Python, yaitu \path{dataclasses}, \path{json}, \path{argparse}, \path{subprocess}, \path{xml.etree.ElementTree}, dan \path{unittest} \parencite{PythonStdlibDocs}. Bentuk berkas skenario ditetapkan oleh skema JSON Draft 2020-12 \parencite{Wright2022JSONSchema}, sehingga definisi gangguan terpisah dari kode penjalannya.
+
+\begin{table}[H]
+\centering
+\caption{Komponen utama proyek}
+\label{tab:komponen}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\hspace{0pt}}p{4.0cm}X@{}}
+\toprule
+\textbf{Komponen} & \textbf{Peran} \\
+\midrule
+\path{contracts/scenario.schema.json} & Kontrak bentuk skenario: nama, \textit{seed}, jumlah langkah, gangguan, dan kebijakan invarian \\
+\path{orchestrator/fault_scheduler.py} & Jadwal gangguan per langkah dan \textit{jitter} berbiji \\
+\path{adapters/sim_adapter.py} & Simulator lokal untuk kunci, pembilasan data, percobaan ulang, dan deduplikasi \\
+\path{adapters/jetson_ssh_hook.py} & Pemeriksaan perangkat Jetson Nano lewat SSH \\
+\path{orchestrator/invariants.py} & Pemeriksa tiga aturan keselamatan \\
+\path{orchestrator/trace_diff.py} & Pembanding jejak acuan dan jejak aktual \\
+\path{orchestrator/junit_exporter.py} & Penulis \path{report.json} dan \path{junit.xml} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Jembatan ke perangkat keras dibuat berhati-hati. Secara bawaan adaptor HTIL berjalan dalam mode \textit{dry-run}, yaitu hanya mencatat apa yang akan dilakukan tanpa membuka koneksi jaringan apa pun. Koneksi SSH sungguhan baru terjadi bila pengguna menambahkan bendera \texttt{--execute-ssh}. Itu pun dengan \texttt{BatchMode=yes} sehingga tidak pernah menunggu kata sandi, dan dengan batas waktu lima detik per perintah.
+
+\section{Skenario Uji Bawaan dan Hasil Verifikasi}
+
+Dua skenario bawaan dijalankan ulang untuk dokumen ini pada simulator. Skenario \texttt{batch\_sigterm\_flush} (\textit{seed} 101) menyuntikkan penghentian mendadak pada langkah 3 dan data rusak pada langkah 5. Skenario \texttt{duplicate\_storm\_timeout} (\textit{seed} 202) menyuntikkan keterlambatan pada langkah 2 dan kejadian ulangan pada langkah 4. Gambar~\ref{fig:jejak} menunjukkan jejak skenario pertama.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=1.8mm]},
+  st/.style={draw, rounded corners=2pt, align=center, inner sep=2pt, minimum height=1.3cm, text width=1.75cm},
+  arr/.style={->, thick}
+]
+\node[st] (s1) at (0,0) {Langkah 1\\\texttt{ok}\\\textit{committed}};
+\node[st] (s2) at (2.3,0) {Langkah 2\\\texttt{ok}\\\textit{committed}};
+\node[st, fill=black!12] (s3) at (4.6,0) {Langkah 3\\\texttt{aborted}\\\textit{recovered}};
+\node[st] (s4) at (6.9,0) {Langkah 4\\\texttt{ok}\\\textit{committed}};
+\node[st, fill=black!12] (s5) at (9.2,0) {Langkah 5\\\texttt{corrupt}\\\textit{rejected}};
+\node[st] (s6) at (11.5,0) {Langkah 6\\\texttt{ok}\\\textit{committed}};
+\foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6}{\draw[arr] (\a) -- (\b);}
+\node[align=center,below=0.25cm of s3] {SIGTERM\\disuntikkan};
+\node[align=center,below=0.25cm of s5] {payload rusak\\disuntikkan};
+\node[below=1.3cm of s4] {Kunci terlepas di semua langkah (\texttt{lock\_held} = \texttt{false})};
+\end{tikzpicture}
+\caption{Jejak skenario \texttt{batch\_sigterm\_flush}; langkah berlatar abu-abu menerima gangguan}
+\label{fig:jejak}
+\end{figure}
+
+Tabel~\ref{tab:hasil} merangkum hasilnya. Pada kedua skenario tidak ada aturan keselamatan yang dilanggar. Tiga pengujian unit (invarian, penjadwal, dan pembanding jejak) juga lulus.
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan hasil dua skenario bawaan pada simulator}
+\label{tab:hasil}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\hspace{0pt}}p{4.2cm}cccX@{}}
+\toprule
+\textbf{Skenario} & \textbf{Langkah} & \textbf{Data hilang} & \textbf{Komit ganda} & \textbf{Hasil} \\
+\midrule
+\path{batch_sigterm_flush} & 6 & 0 & 0 & Lulus, kunci akhir 0 \\
+\path{duplicate_storm_timeout} & 6 & 0 & 0 & Lulus, kunci akhir 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mode \textit{dry-run} HTIL pada kedua skenario juga mencatat enam langkah berstatus \texttt{ok} tanpa koneksi jaringan, sesuai rancangan.

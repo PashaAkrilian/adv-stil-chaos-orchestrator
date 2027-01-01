@@ -1,0 +1,63 @@
+% ===================== BAB II =====================
+\chapter{KONSEP DASAR DAN ARSITEKTUR SISTEM}
+
+\section{Prinsip Uji Ketahanan Terkendali dan Determinisme}
+
+\textit{Chaos engineering} mirip latihan pemadam kebakaran yang dijadwalkan di sebuah gedung. Api sengaja dibuat kecil dan terkendali agar kelemahan jalur evakuasi ditemukan sebelum kebakaran sungguhan terjadi \parencite{Basiri2016}. Pada perangkat lunak, ``api'' itu berupa gangguan yang disuntikkan di titik tertentu, seperti proses yang dihentikan, permintaan yang kedaluwarsa, atau data yang rusak \parencite{Alvaro2015}.
+
+Agar latihan ini dapat diulang, proyek ini memakai pembangkit angka acak semu (\textit{Pseudo-Random Number Generator}, PRNG) yang diberi \textit{seed}. Penjadwal gangguan \texttt{FaultScheduler} memetakan gangguan ke nomor langkah yang tepat. Variasi waktu tunda (\textit{jitter}) diambil dari PRNG yang dibuat dari \textit{seed} skenario. Dua penjadwal dengan \textit{seed} sama selalu menghasilkan urutan yang identik, dan inilah yang diperiksa oleh salah satu pengujian unit proyek. Gagasan menjalankan simulasi yang dapat diputar ulang ini sejalan dengan praktik pengujian pada \textit{FoundationDB} \parencite{Zhou2021}.
+
+\section{Jenis Gangguan dan Aturan Keselamatan}
+
+Kontrak skenario mengenal empat jenis gangguan. Tabel~\ref{tab:gangguan} menjelaskannya bersama perilaku pemulihan yang diharapkan pada simulator.
+
+\begin{table}[H]
+\centering
+\caption{Jenis gangguan yang didukung}
+\label{tab:gangguan}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\hspace{0pt}}p{3.4cm}>{\hspace{0pt}}p{3.4cm}X@{}}
+\toprule
+\textbf{Gangguan} & \textbf{Analogi} & \textbf{Perilaku yang diharapkan} \\
+\midrule
+\path{sigterm_mid_flush} & Petugas loket dipanggil pulang di tengah melayani & Proses dihentikan bersih dan kunci dilepas; status \texttt{aborted} \\
+\path{corrupt_payload} & Paket tiba dalam keadaan rusak & Data ditolak tanpa merusak keadaan; status \texttt{corrupt} \\
+\path{timeout} & Petugas pusat terlambat menjawab & Jeda acak berbiji, lalu dicoba ulang; status \texttt{retried} \\
+\path{duplicate_event} & Kiriman yang sama datang dua kali & Uji kemampuan menolak pencatatan ganda \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Setelah skenario selesai, modul \texttt{invariants.py} memeriksa tiga aturan keselamatan, yang disebut invarian karena tidak boleh dilanggar dalam kondisi apa pun. Aturan \texttt{LOCK\_LEAK} dilanggar jika langkah terakhir masih memegang kunci. Aturan \texttt{SILENT\_DROP\_EXCEEDED} dilanggar jika jumlah data yang hilang diam-diam melebihi batas yang ditetapkan skenario. Aturan \texttt{DUPLICATE\_COMMIT} dilanggar jika ada pencatatan ganda ketika skenario menuntut sifat idempoten, yaitu pemrosesan ulang yang tidak mengubah hasil.
+
+\section{Arsitektur Alur Kerja}
+
+Alur kerja berjalan dari hulu ke hilir (Gambar~\ref{fig:arsitektur}). Berkas skenario JSON dibaca oleh antarmuka baris perintah (\textit{Command-Line Interface}, CLI) di \texttt{runner.py}. Penjadwal menyiapkan daftar gangguan, lalu satu dari dua adaptor menjalankannya. Hasilnya berupa jejak langkah (\texttt{StepTrace}) yang diperiksa oleh pemeriksa invarian dan, bila perlu, dibandingkan dengan jejak acuan untuk melihat langkah mana yang berubah perilakunya. Keluaran akhirnya dua berkas, yaitu \path{report.json} dan \path{junit.xml}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=0.95cm, text width=3.6cm},
+  arr/.style={->, thick}
+]
+\node[box] (a) at (0,0) {Skenario JSON\\dan kontrak skema};
+\node[box] (b) at (4.6,0) {CLI (\texttt{runner.py})\\dan \texttt{FaultScheduler}};
+\node[box, fill=black!6] (c) at (0,-1.9) {\texttt{SimAdapter}\\simulasi STIL lokal};
+\node[box, fill=black!6] (d) at (4.6,-1.9) {\texttt{JetsonSshHook}\\HTIL, \textit{dry-run} bawaan};
+\node[box] (e) at (0,-3.8) {Jejak langkah\\(\texttt{StepTrace})};
+\node[box] (f) at (4.6,-3.8) {\texttt{evaluate\_invariants}\\dan \texttt{diff\_traces}};
+\node[box, fill=black!6] (g) at (2.3,-5.7) {\path{report.json} dan \path{junit.xml}};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (b) -- (d);
+\draw[arr] (c) -- (e);
+\draw[arr] (d.south) -- ++(0,-0.4) -| (e.east);
+\draw[arr] (e) -- (f);
+\draw[arr] (f.south) |- (g.east);
+\end{tikzpicture}
+\caption{Arsitektur alur kerja \textit{ADV STIL Chaos Orchestrator}}
+\label{fig:arsitektur}
+\end{figure}

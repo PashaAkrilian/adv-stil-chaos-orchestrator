@@ -1,0 +1,24 @@
+% ===================== BAB I =====================
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang}
+
+Layanan digital yang kita pakai sehari-hari, seperti pembayaran daring, pemantauan kamera lalu lintas, atau sensor pintar di pabrik, jarang bermasalah ketika semuanya berjalan normal. Masalah biasanya muncul ketika beberapa gangguan kecil terjadi bersamaan. Koneksi jaringan tersendat, sebuah program dimatikan mendadak, atau data yang masuk ternyata rusak. Pengujian biasa yang hanya memeriksa jalur normal sering tidak menangkap kegagalan semacam ini.
+
+Ada tiga akibat buruk yang ingin dicegah proyek ini. Yang pertama adalah \textit{lock leak}, yaitu kunci yang tertinggal. Bayangkan loket pelayanan yang dikunci petugasnya, lalu petugas itu pingsan sebelum membukanya. Semua antrean berhenti tanpa batas waktu. Yang kedua adalah \textit{silent data loss}, yaitu data hilang tanpa jejak, seperti paket kiriman yang hilang dan tidak ada yang sadar. Yang ketiga adalah \textit{duplicate commit}, yaitu satu kejadian tercatat dua kali, seperti transaksi yang terpotong dua kali dari rekening yang sama.
+
+Cara menguji ketahanan terhadap gangguan disebut \textit{chaos engineering}, yaitu sengaja menyuntikkan gangguan ke sistem untuk melihat apakah sistem tetap aman \parencite{Basiri2016}. Kelemahan pengujian gangguan yang acak adalah hasilnya sulit diulang. Kegagalan yang muncul hari ini bisa tidak muncul lagi besok, sehingga sulit ditelusuri dan sulit dijadikan syarat lulus pada alur pengembangan otomatis. Pengujian simulasi yang dapat diputar ulang persis sama juga telah dipakai pada sistem basis data terdistribusi skala besar \parencite{Zhou2021}, dan penyuntikan gangguan yang terarah terbukti efektif menemukan galat yang tersembunyi \parencite{Alvaro2015}.
+
+\textit{ADV STIL Chaos Orchestrator} menjawab masalah itu dengan membuat pengujian gangguan yang deterministik. Artinya, selama angka awal acak (\textit{seed}) sama, jadwal gangguan dan hasilnya selalu sama di komputer mana pun. Hasil tiap skenario lalu diperiksa otomatis terhadap aturan keselamatan yang tegas, bukan dengan membaca catatan log secara manual.
+
+\section{Tujuan dan Manfaat bagi Masyarakat Umum}
+
+Tujuan proyek ini ada tiga. Pertama, menyediakan alat yang menyuntikkan gangguan secara terjadwal dan dapat diulang. Kedua, memeriksa hasilnya terhadap aturan keselamatan yang ditulis jelas dalam kode. Ketiga, menghasilkan laporan yang dapat dibaca manusia maupun mesin sehingga mudah dipasang sebagai gerbang mutu otomatis.
+
+Manfaatnya berbeda untuk tiap pembaca. Bagi masyarakat umum, dokumen ini menunjukkan bagaimana ketahanan layanan digital diuji sebelum dipakai publik, sehingga kata ``andal'' punya arti yang dapat diperiksa. Bagi pelajar dan mahasiswa, proyek ini adalah contoh rekayasa perangkat lunak yang kecil, rapi, dan tanpa pustaka tambahan. Bagi praktisi, keluarannya berupa berkas JSON dan JUnit XML yang langsung dipahami oleh alur \textit{Continuous Integration/Continuous Deployment} (CI/CD), yaitu proses otomatis yang menguji dan merilis perangkat lunak.
+
+\section{Ruang Lingkup Proyek}
+
+Dokumen ini membahas rilis \texttt{v0.1.0-stil}. Perangkat lunaknya ditulis dengan Python 3.10 atau lebih baru dan hanya memakai pustaka standar \parencite{PythonStdlibDocs}, sehingga tidak ada paket tambahan yang perlu dipasang. Skenario pengujian ditulis dalam berkas JSON yang mengikuti kontrak skema tertentu. Ada dua cara menjalankannya. Cara pertama adalah simulator lokal \textit{Software-in-the-Loop} (STIL), yaitu pengujian murni perangkat lunak di komputer biasa. Cara kedua adalah jembatan \textit{Hardware-in-the-Loop} (HTIL), yaitu pengujian yang melibatkan perangkat keras sungguhan, dalam hal ini papan NVIDIA Jetson Nano, melalui koneksi \textit{Secure Shell} (SSH).
+
+Di luar cakupan rilis ini adalah penyuntikan gangguan jaringan nyata pada perangkat \textit{edge}. Jembatan HTIL saat ini hanya memeriksa bahwa perangkat dapat dijangkau dan merespons.

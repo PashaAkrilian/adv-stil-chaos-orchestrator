@@ -1,0 +1,125 @@
+% =====================================================================
+% Laporan teknis publik: ADV STIL Chaos Orchestrator
+% Format penulisan mengikuti edge-streaming/latex/main.tex (halaman
+% "Persetujuan Pembimbing" sengaja dihapus agar mudah dibaca umum).
+% Kompilasi: latexmk -pdf -interaction=nonstopmode main.tex
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\usepackage[left=4cm,top=4cm,right=2.7cm,bottom=3cm,headheight=15pt,headsep=1.9cm,footskip=1.3cm]{geometry}
+\usepackage{times}
+\usepackage{setspace}
+\usepackage{enumitem}
+\setlist[enumerate,1]{leftmargin=*,labelindent=0pt,nosep}
+\setlist[itemize,1]{leftmargin=*,labelindent=0pt,nosep}
+\usepackage{fancyhdr}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{caption}
+\captionsetup{labelfont=bf,textfont=normalfont,labelsep=period}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,linktoc=page]{hyperref}
+\usepackage{csquotes}
+\DeclareQuoteAlias{english}{indonesian}
+\usepackage[backend=biber,style=apa,sorting=nyt,uniquelist=false]{biblatex}
+\addbibresource{referensi.bib}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\/\do\-\do\.}\makeatother
+\biburlbigskip=0mu\relax
+\DeclareLanguageMapping{indonesian}{american-apa}
+\DefineBibliographyStrings{american}{and = {dan}, andothers = {dkk\adddot}}
+\DefineBibliographyStrings{indonesian}{and = {dan}, andothers = {dkk\adddot}}
+\AtEveryBibitem{\clearfield{note}\clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}}
+\setlength{\bibitemsep}{6pt}
+\setlength{\bibhang}{1.25cm}
+\AtBeginEnvironment{bibliography}{\singlespacing\sloppy}
+
+\addto\captionsindonesian{\renewcommand{\contentsname}{DAFTAR ISI}}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+\titleformat{\chapter}[display]{\centering\bfseries}{BAB \thechapter}{6pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-50pt}{24pt}
+\titleformat{name=\chapter,numberless}[block]{\centering\bfseries}{}{0pt}{\MakeUppercase}
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\titleformat{\section}{\bfseries}{\thesection}{8pt}{}
+\titleformat{\subsection}{\bfseries}{\thesubsection}{8pt}{}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+
+\title{ADV STIL Chaos Orchestrator}
+\author{Dimas Pasha Akrilian}
+\date{2027}
+
+\begin{document}
+\pagenumbering{roman}
+\fancypagestyle{fancy}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ===================== COVER =====================
+\begin{titlepage}
+\begin{center}
+\vspace*{1.5cm}
+{\bfseries\large ADV STIL CHAOS ORCHESTRATOR:\\
+PENGUJIAN KETAHANAN SISTEM DIGITAL DAN\\
+PERANGKAT \textit{EDGE} SECARA DETERMINISTIK}\\[0.6cm]
+
+\vspace{1.0cm}
+{\bfseries Laporan Teknis Publik}\\
+Panduan pengenalan pengujian gangguan terkendali\\
+(\textit{chaos engineering}) untuk pembaca umum dan praktisi perangkat lunak
+
+\vspace{1.6cm}
+oleh
+
+\vspace{0.4cm}
+Dimas Pasha Akrilian\\
+\texttt{github.com/PashaAkrilian}
+
+\vfill
+{\bfseries DOKUMENTASI PROYEK PERANGKAT LUNAK SUMBER TERBUKA}\\
+{\bfseries REKAYASA KEANDALAN SISTEM DAN KOMPUTASI \textit{EDGE}}\\
+{\bfseries RILIS PUBLIK V0.1.0-STIL}\\
+{\bfseries 2027}
+\end{center}
+\end{titlepage}
+\setcounter{page}{2}
+\pagestyle{plain}
+
+\phantomsection\addcontentsline{toc}{chapter}{DAFTAR ISI}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\input{bab/bab1}
+\input{bab/bab2}
+\input{bab/bab3}
+\input{bab/bab4}
+
+\clearpage
+\printbibliography[heading=bibintoc,title={DAFTAR PUSTAKA}]
+
+\end{document}
